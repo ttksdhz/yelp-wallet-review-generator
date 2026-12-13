@@ -1,37 +1,59 @@
-# Wallet's Yelp Review Generator
+# Your Wallet's One-Line Yelp Review of Your Spending
 
-A tiny Node.js program that generates one-line Yelp-style reviews **written as
-your wallet, reviewing your spending**. Every line is original, written for
-this generator.
+A tiny Node.js program that generates one-line Yelp-style reviews — written **as the player's wallet**, reviewing their spending.
 
-## How to run
+## What it generates
 
-```bash
+Each review is a single line (at most 199 characters) in one of four tones:
+
+- **Exhausted Wallet** — drained by 2am skin buys and 4am gacha pulls.
+- **Sarcastic Wallet** — unimpressed by "investing" in duplicates and RGB gear.
+- **Pleading Wallet** — begging the player to stop before the next sale.
+- **Resigned Wallet** — it has accepted its fate. It is empty.
+
+Star ratings are mostly 1–2 stars, matching the wallet's suffering; a line saying "Two stars, and only because …" is always 2 stars.
+
+Every review names one concrete spending habit — impulse skins, gacha pulls at 2am, Steam sale backlogs never played, battle passes, energy drinks, RGB gear — with slotted concrete details: how many games, how many dollars, what time of night.
+
+## How to run it
+
+No dependencies, no network. Node.js only.
+
+```sh
 node generator.js            # one random review
-node generator.js 42         # reproducible review for seed 42
-node generator.js 42 5       # five reviews for seed 42
+node generator.js 42         # one review, reproducible from seed 42
+node generator.js 42 3       # three reviews from seed 42 (count is capped at 20)
 ```
 
-No dependencies, no network. Works with any modern Node.js.
+Each review prints as a quoted line, followed by its star rating and reviewer:
 
-## Entrypoint
+```
+"He bought 14 skins at 2am, pulled gacha until 4am, and still wears the default outfit. I am empty, he is broke, and the sale ends tomorrow."
+Stars: ★☆☆☆☆ (1/5) — reviewed by the Exhausted Wallet (139 chars)
+```
 
-`node main.ts` prints the submitted one-line review from `submission.txt`
-(the exact line entered for the bounty), and nothing else.
+To print just the submitted line:
 
-## What it varies
+```sh
+node main.ts
+```
 
-- **Tone** (4): exhausted, sarcastic, pleading, resigned.
-- **Spending habits**: impulse skins, gacha pulls at 2am, Steam sale backlogs
-  never played, battle passes, energy drinks, RGB gear.
-- **Concrete details**: game counts, dollar amounts, times of night — all
-  slotted into combinatorial templates with a seeded random generator
-  (mulberry32), so output is genuinely varied, not a fixed list.
+## What varies
 
-Each review is one line of **at most 199 characters**, plus a 1–5 star rating.
+- The wallet's tone (four tones above) and the template it uses (five per tone).
+- The concrete habit and the slotted details: skin counts, dollar amounts, game counts, times of night, which drink or game was involved.
+- The star rating, drawn from 1–2 stars unless the joke fixes it at 2.
+- Seeded randomness: the same seed always produces the same reviews (`mulberry32`), so a good line can be reproduced exactly. Without a seed, output is random.
+- Any generated line over 199 characters is discarded and re-rolled, so every printed line fits the limit.
+
+## The 199-character limit
+
+The bounty asks for a one-line review of at most 199 characters. The generator enforces this on every line it prints, and the submitted line in `submission.txt` is 139 characters — comfortably inside the limit.
 
 ## Submission
 
-`submission.txt` holds the single best line picked for the bounty
-("Your Wallet's One-Line Yelp Review of Your Spending"), with its star rating
-and exact character count.
+The picked line for the bounty **"Your Wallet's One-Line Yelp Review of Your Spending"** is in `submission.txt`:
+
+> He bought 14 skins at 2am, pulled gacha until 4am, and still wears the default outfit. I am empty, he is broke, and the sale ends tomorrow.
+
+Run `node main.ts` to print exactly that line.

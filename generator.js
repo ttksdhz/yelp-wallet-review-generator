@@ -1,98 +1,121 @@
-#!/usr/bin/env node
-// One-line Yelp-style reviews, written AS your wallet, reviewing your spending.
-// Usage: node generator.js [seed] [count]
-//   seed  - optional integer for reproducible output (default: random)
-//   count - how many reviews to print (default 1, max 20)
-// Each output is one witty line (max 199 chars) plus a 1-5 star rating.
-// All text below is original, written for this generator.
-'use strict';
+// One-line Yelp-style reviews, written as the player's wallet reviewing their spending.
+// No dependencies, no network. Usage: node generator.js [seed] [count]
+// seed: optional integer for reproducible output (default: random).
+// count: optional number of reviews to print (default 1, max 20).
+// Every review line is at most 199 characters.
 
-function mulberry32(a) {
+function mulberry32(seed) {
+  let a = seed >>> 0;
   return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-const seedArg = Number(process.argv[2]);
-const seed = Number.isFinite(seedArg) && seedArg !== 0 ? seedArg : (Date.now() % 2147483647);
-const count = Math.max(1, Math.min(20, Number(process.argv[3]) || 1));
-const rnd = mulberry32(seed);
-const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-const num = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+function makeRandom(seedArg) {
+  if (seedArg !== undefined && seedArg !== "" && Number.isInteger(Number(seedArg))) {
+    return mulberry32(Number(seedArg));
+  }
+  return mulberry32(Math.floor(Math.random() * 4294967296));
+}
 
+const rand = makeRandom(process.argv[2]);
+const countArg = Number(process.argv[3]);
+const count = Number.isInteger(countArg) ? Math.min(Math.max(countArg, 1), 20) : 1;
+
+function pick(list) {
+  return list[Math.floor(rand() * list.length)];
+}
+
+function intBetween(min, max) {
+  return min + Math.floor(rand() * (max - min + 1));
+}
+
+const GAMES = ["a game he has never opened", "a farming sim", "a horror game", "a racing game", "a cosy life sim"];
+const DRINKS = ["energy drinks", "bubble tea", "iced coffee", "soda"];
+
+// Four tones, five templates each. Every template names one concrete spending habit
+// (impulse skins, gacha pulls, Steam sale backlogs, battle passes, energy drinks, RGB gear)
+// with slotted concrete details: game counts, dollar amounts, times of night.
+// Star ratings are mostly 1-2; a template that says "Two stars, and only because" is always 2.
 const TONES = [
   {
-    name: 'Exhausted Wallet',
-    stars: [1, 1, 2],
+    name: "Exhausted Wallet",
+    stars: [1, 2],
     templates: [
-      'Steam sale again. {N} games bought, {M} played. I have funded a library he will never read.',
-      'He bought {N} skins at 2am and still wears the default outfit. I am empty and the sale ends tomorrow.',
-      'Another energy drink at midnight, another ${C} gone. I no longer feel anything, including the balance.',
-      'He charged {N} battle passes this year and finished zero. I am not a wallet, I am a subscription he forgot to cancel.',
-      'RGB mouse, RGB keyboard, RGB chair. His aim is still terrible. Now it glows.'
-    ]
+      (ctx) => `He bought ${ctx.skins} skins at 2am, pulled gacha until 4am, and still wears the default outfit. I am empty, he is broke, and the sale ends tomorrow.`,
+      () => `He bought ${intBetween(4, 18)} games in the Steam sale and has played none of them. My balance is a backlog now.`,
+      () => `He spent $${intBetween(20, 120)} on ${pick(DRINKS)} this week to stay awake for a game he rage-quit at 3am.`,
+      () => `He paid $${intBetween(10, 60)} for a battle pass, finished two tiers, and bought the next one anyway. I have given up.`,
+      () => `He owns ${intBetween(8, 40)} unplayed games and just bought ${pick(GAMES)} for $${intBetween(5, 40)}. I am so tired.`,
+    ],
   },
   {
-    name: 'Sarcastic Wallet',
-    stars: [1, 2, 2],
+    name: "Sarcastic Wallet",
+    stars: [1, 2],
     templates: [
-      'Oh great, another RGB keyboard. His aim is still terrible, but now it glows in 16 million colors.',
-      'He pulled gacha until 4am chasing a PNG of a hat. The hat is digital. The regret is real.',
-      'Battle pass number {N}, hours played zero. At this point he is just donating to a game he forgot he owned.',
-      'He bought a ${C} skin "for motivation." Motivation not included. Refunds not available.',
-      'He calls it "investing in his setup." I call it {N} dollars of blinking lights and zero wins.'
-    ]
+      () => `Oh great, another $${intBetween(15, 80)} skin for a character he never plays. Two stars, and only because the art is pretty.`,
+      () => `He pulled gacha ${intBetween(10, 60)} times at 3am chasing one character, got duplicates, and called it "investing". Sure.`,
+      () => `He bought RGB gear for $${intBetween(40, 200)} so his desk can glow while he loses ranked matches in the dark. Stunning priorities.`,
+      () => `He skipped lunch to afford a $${intBetween(20, 99)} battle pass, then skipped the battle pass to buy lunch. Genius budgeting.`,
+      () => `He has ${intBetween(5, 30)} games installed, zero finished, and just pre-ordered another for $${intBetween(40, 70)}. Visionary.`,
+    ],
   },
   {
-    name: 'Pleading Wallet',
-    stars: [1, 1, 2],
+    name: "Pleading Wallet",
+    stars: [1, 2],
     templates: [
-      'Please. No more skins. I have ${C} left and he is already eyeing a ${D} bundle that says "limited time."',
-      'I begged him to skip the sale. He bought {N} games "for later." Later has not come in three years.',
-      'He promised this was the last pull. That was {N} pulls ago. Send help and a spending limit.',
-      'Stop. He already owns {N} unplayed games. The new one is the same game with a different hat.',
-      'I am begging: one week without a "flash deal." I need to recover. I have ${C} dollars and a dream.'
-    ]
+      () => `Please, no more skins. He bought ${intBetween(3, 15)} this month and still says "just one more" at 2am. I am begging.`,
+      () => `He promised no more gacha after midnight, then pulled until ${intBetween(2, 5)}am and spent $${intBetween(30, 150)}. Please stop him.`,
+      () => `He bought ${intBetween(3, 12)} games in the Steam sale "for later". Later has not come in ${intBetween(2, 9)} months. Help.`,
+      () => `He needs ${pick(DRINKS)}, a battle pass, and a new headset all this week. I have $${intBetween(0, 9)} left. Please.`,
+      () => `He saw RGB gear for $${intBetween(25, 120)} and said it was "essential". It lights up. That is all it does. Please.`,
+    ],
   },
   {
-    name: 'Resigned Wallet',
-    stars: [1, 2, 3],
+    name: "Resigned Wallet",
+    stars: [1, 2],
     templates: [
-      'Gacha at 2am, skins at 3am, Steam sale at noon. My balance is a horror story with a monthly subscription.',
-      'He owns {N} games and plays one. I have accepted my fate: I exist to fund his backlog.',
-      'Another month, another battle pass, another RGB mouse. I stopped checking the balance. It only hurts.',
-      'He spent ${C} on energy drinks to stay up buying games he will not play. The circle of life, but dumber.',
-      'Two years of battle passes. Zero finished. I am a museum of good intentions and bad decisions.'
-    ]
-  }
+      () => `He bought ${intBetween(2, 10)} skins at 2am again. I no longer ask why. The default outfit remains untouched, as always.`,
+      () => `Another ${intBetween(2, 5)}am gacha session, another $${intBetween(20, 100)} gone. I have accepted my fate. It is empty.`,
+      () => `He owns ${intBetween(10, 50)} Steam games he will never play. The sale ends tomorrow. He will buy more. I know it.`,
+      () => `He renewed the battle pass for $${intBetween(10, 30)} and played three matches. This is just how it is now.`,
+      () => `He bought RGB lights for $${intBetween(30, 150)} and ${pick(DRINKS)} to celebrate. The lights are on. So is the debt.`,
+      () => `He bought another battle pass at 3am for $${intBetween(10, 30)} and fell asleep during the first match. I did not even flinch.`,
+    ],
+  },
 ];
 
-function fill(template) {
-  return template
-    .replaceAll('{N}', String(num(2, 99)))
-    .replaceAll('{M}', String(num(0, 9)))
-    .replaceAll('{C}', String(num(5, 300)))
-    .replaceAll('{D}', String(num(20, 120)));
+function starCountFor(text, tone) {
+  if (text.includes("Two stars, and only because")) return 2;
+  return pick(tone.stars);
 }
 
 function makeReview() {
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 200; attempt++) {
     const tone = pick(TONES);
-    const line = fill(pick(tone.templates));
-    if (line.length <= 199) {
-      const stars = pick(tone.stars);
-      return { line, stars, tone: tone.name };
-    }
+    const template = pick(tone.templates);
+    const ctx = { skins: intBetween(3, 20) };
+    const line = template(ctx);
+    if (line.length > 199) continue;
+    const stars = starCountFor(line, tone);
+    return { line, stars, tone: tone.name };
   }
-  throw new Error('Could not generate a line under 199 chars');
+  // Fallback: a short line that always fits.
+  const line = "He bought skins at 2am and still wears the default outfit. I am empty.";
+  return { line, stars: 1, tone: "Exhausted Wallet" };
+}
+
+function starBar(n) {
+  return "★".repeat(n) + "☆".repeat(5 - n);
 }
 
 for (let i = 0; i < count; i++) {
-  const r = makeReview();
-  console.log(`"${r.line}"`);
-  console.log(`Stars: ${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)} (${r.stars}/5) — reviewed by the ${r.tone} (${r.line.length} chars)`);
-  if (i < count - 1) console.log('');
+  const review = makeReview();
+  console.log(`"${review.line}"`);
+  console.log(`Stars: ${starBar(review.stars)} (${review.stars}/5) — reviewed by the ${review.tone} (${review.line.length} chars)`);
+  if (i < count - 1) console.log("");
 }

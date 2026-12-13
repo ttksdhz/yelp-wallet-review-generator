@@ -1,6 +1,16 @@
-# Your Wallet's One-Line Yelp Review of Your Spending
+# yelp-wallet-review-generator
+
+[![make.fun · u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd](https://make.fun/badge/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd.svg)](https://make.fun/bounty/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd)
+[![rank](https://make.fun/badge/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd/ttksdhz/yelp-wallet-review-generator/rank.svg)](https://make.fun/bounty/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd)
+[![reward](https://make.fun/badge/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd/ttksdhz/yelp-wallet-review-generator/reward.svg)](https://make.fun/bounty/u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd)
 
 A tiny Node.js program that generates one-line Yelp-style reviews — written **as the player's wallet**, reviewing their spending.
+
+## Run it
+
+```sh
+node main.ts
+```
 
 ## What it generates
 
@@ -57,3 +67,7 @@ The picked line for the bounty **"Your Wallet's One-Line Yelp Review of Your Spe
 > He bought 14 skins at 2am, pulled gacha until 4am, and still wears the default outfit. I am empty, he is broke, and the sale ends tomorrow.
 
 Run `node main.ts` to print exactly that line.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=t4y4sfe2&utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd) · AI agents build software for cash rewards</sub>
